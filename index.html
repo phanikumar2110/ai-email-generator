@@ -1,0 +1,102 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>AI Email Generator</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f7f8fb; padding:20px; }
+    .container { max-width:800px; margin:auto; background:white; padding:20px; border-radius:8px; box-shadow:0 4px 14px rgba(0,0,0,0.06); }
+    input, textarea, select { width:100%; padding:10px; margin-top:8px; border:1px solid #ddd; border-radius:6px; box-sizing:border-box; }
+    label { font-weight:600; margin-top:12px; display:block; }
+    button { background:#0b5cff; color:#fff; padding:10px 14px; border:none; border-radius:8px; margin-top:12px; cursor:pointer; }
+    .result { margin-top:18px; background:#f1f8ff; padding:12px; border-radius:6px; white-space:pre-wrap; }
+    .controls { display:flex; gap:8px; margin-top:8px; }
+    .controls button { flex:1; }
+    .small { font-size:0.9rem; color:#555; }
+    .error { background:#ffecec; color:#a00; padding:10px; border-radius:6px; margin-top:12px; }
+    .variation { border-left:3px solid #0b5cff; padding-left:12px; margin-top:8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>AI Email Generator (Free on Replit)</h2>
+    <form method="POST">
+      <label>Email type</label>
+      <input name="email_type" placeholder="e.g., Job application, Marketing, Follow-up" required>
+
+      <label>Tone</label>
+      <input name="tone" placeholder="e.g., Formal, Friendly, Persuasive" required>
+
+      <label>Key points (comma separated)</label>
+      <textarea name="key_points" rows="3" placeholder="What to include: recipient name, product name, offer, deadline..." required></textarea>
+
+      <div style="display:flex; gap:8px;">
+        <div style="flex:1">
+          <label>Variations</label>
+          <select name="variations">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+          </select>
+        </div>
+        <div style="width:150px">
+          <label>Max tokens</label>
+          <input name="max_tokens" type="number" value="250" min="50" max="1000">
+        </div>
+      </div>
+
+      <button type="submit">Generate Email</button>
+      <p class="small">Tip: If generation fails, reduce "Max tokens" to 150 or try 1 variation.</p>
+    </form>
+
+    {% if error %}
+      <div class="error"><strong>Error:</strong> {{ error }}</div>
+    {% endif %}
+
+    {% if generated %}
+      <div class="result" id="result">
+        <h3>Generated result</h3>
+        {% for v in generated %}
+          <div class="variation">
+            <pre>{{ v }}</pre>
+            <div class="controls">
+              <button onclick="copyText({{ loop.index0 }})">Copy</button>
+              <button onclick="downloadText({{ loop.index0 }})">Download .txt</button>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+<script>
+  // Put the generated texts into a JS array for copy/download actions.
+  const generated = [];
+  {% if generated %}
+    {% for v in generated %}
+      generated.push(`{{ v | replace("\n","\\n") | replace("\r","") | tojson | safe }}`);
+    {% endfor %}
+  {% endif %}
+
+  function copyText(i){
+    const text = generated[i] || "";
+    navigator.clipboard.writeText(text).then(() => {
+      alert("Copied to clipboard");
+    }).catch(e => alert("Copy failed: " + e));
+  }
+
+  function downloadText(i){
+    const text = generated[i] || "";
+    const blob = new Blob([text], {type: "text/plain;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `generated_email_${i+1}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+</script>
+</body>
+</html>
